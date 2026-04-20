@@ -23,6 +23,10 @@ cli_parser.add_argument(
 )
 
 cli_parser.add_argument(
+    "-d", "--dry_run", action="store_true", help="Dry run to test the code"
+)
+
+cli_parser.add_argument(
     "-l",
     "--log",
     type=parse_log_level,

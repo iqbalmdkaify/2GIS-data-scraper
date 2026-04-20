@@ -2,7 +2,7 @@ import argparse
 import logging
 
 
-def parse_log_level(value: str) -> logging._Level:
+def parse_log_level(value: str) -> int:
     log_value = value.upper()
 
     if log_value not in logging._nameToLevel:
@@ -13,7 +13,7 @@ def parse_log_level(value: str) -> logging._Level:
         return logging._nameToLevel[log_value]
 
 
-def initiate_logger(level: logging._Level) -> None:
+def initiate_logger(level: int) -> None:
     logging.basicConfig(
         level=level, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
     )

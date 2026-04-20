@@ -1,6 +1,8 @@
 import argparse
 import logging
 
+from config import OUTPUT_FILE_LOC
+
 from .loggers import parse_log_level
 
 cli_parser = argparse.ArgumentParser(
@@ -18,7 +20,7 @@ cli_parser.add_argument(
     "-o",
     "--output_path",
     type=str,
-    default="./data/raw.csv",
+    default=OUTPUT_FILE_LOC,
     help="Supports only .csv format",
 )
 

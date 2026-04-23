@@ -32,43 +32,80 @@ def get_default_chrome_service() -> Service:
     return service
 
 
-# Module-level defaults used as fallback when create_session is called without arguments
-default_options: Options = get_default_chrome_options()
-default_service: Service = get_default_chrome_service()
+# Currently, it only accepts Chrome Engine WebDriver
+class Executor:
+    def __init__(
+        self,
+        options: Options = get_default_chrome_options(),
+        service: Service = get_default_chrome_service(),
+    ) -> None:
+        self._options = options
+        self._service = service
+        self.driver: WebDriver
+
+    def create_session(self) -> None:
+        self.driver = webdriver.Chrome(options=self._options, service=self._service)
+        self.driver.maximize_window()
+        logging.debug("CHROME SESSION STARTED")
+
+    @property
+    def page_source(self) -> str:
+        return self.driver.page_source
+
+    def quit_session(self) -> None:
+        self.driver.quit()
+        logging.debug("CHROME SESSION TERMINATED")
+
+    def navigate(self, url: str) -> None:
+        self.driver.get(url)
+
+    def find(self, xpath: str) -> WebElement:
+        return self.driver.find_element(By.XPATH, xpath)
+
+    def scroll_into_view(self, el: WebElement | None) -> None:
+        self.driver.execute_script("arguments[0].scrollIntoView(false);", el)
+
+    def wait(self, time: float) -> None:
+        self.driver.implicitly_wait(time)
+
+    def click_element(self, element: WebElement) -> None:
+        element.click()
 
 
-def create_session(
-    options: Options = get_default_chrome_options(),
-    service: Service = get_default_chrome_service(),
-) -> WebDriver:
-    driver = webdriver.Chrome(options=options, service=service)
-    driver.maximize_window()
+class _FakeElement:
+    def __init__(self) -> None:
+        self.text = "23"
 
-    logging.debug("CHROME SESSION STARTED")
-
-    return driver
+    def click(self) -> None:
+        pass
 
 
-def quit_session(driver: WebDriver) -> None:
-    driver.quit()
-    logging.debug("CHROME SESSION TERMINATED")
+class NoOpExecutor:
+    def __init__(self) -> None:
+        logging.debug("DRY RUN: NO-OP EXECUTOR INITIALISED")
 
+    def create_session(self) -> None:
+        logging.debug("DRY RUN: CREATE SESSION")
 
-def navigate(url: str, driver: WebDriver) -> None:
-    driver.get(url)
+    @property
+    def page_source(self) -> str:
+        return "<html></html>"
 
+    def quit_session(self) -> None:
+        logging.info("DRY RUN: QUIT SESSION")
 
-def find(driver: WebDriver, xpath: str) -> WebElement:
-    return driver.find_element(By.XPATH, xpath)
+    def navigate(self, url: str) -> None:
+        logging.info(f"DRY RUN: NAVIGATE → {url}")
 
+    def find(self, xpath: str) -> _FakeElement:
+        logging.info(f"DRY RUN: FIND {xpath}")
+        return _FakeElement()
 
-def scroll_into_view(driver: WebDriver, el: WebElement | None) -> None:
-    driver.execute_script("arguments[0].scrollIntoView(false);", el)
+    def scroll_into_view(self, el: object) -> None:
+        logging.info(f"DRY RUN: SCROLL INTO VIEW ON ELEMENT {el}")
 
+    def wait(self, time: float) -> None:
+        logging.info(f"DRY RUN: WAIT {time}s SKIPPED")
 
-def wait(time: float, driver: WebDriver) -> None:
-    driver.implicitly_wait(time)
-
-
-def click_element(element: WebElement) -> None:
-    element.click()
+    def click_element(self, element: object) -> None:
+        logging.info(f"DRY RUN: CLICK ELEMENT {element}")

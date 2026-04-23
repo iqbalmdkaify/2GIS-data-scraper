@@ -1,3 +1,3 @@
-from .handler import IOHandler
+from .handler import IOHandler, IOHandlerProtocol
 
-__all__ = ["IOHandler"]
+__all__ = ["IOHandler", "IOHandlerProtocol"]

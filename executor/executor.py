@@ -1,5 +1,5 @@
 import logging
-from typing import TypeAlias
+from typing import Protocol, TypeAlias
 
 from selenium import webdriver
 from selenium.common.exceptions import NoSuchElementException
@@ -32,6 +32,24 @@ def get_default_chrome_service() -> Service:
     return service
 
 
+class BrowserElement(Protocol):
+    @property
+    def text(self) -> str: ...
+    def click(self) -> None: ...
+
+
+class ExecutorProtocol(Protocol):
+    @property
+    def page_source(self) -> str: ...
+    def create_session(self) -> None: ...
+    def quit_session(self) -> None: ...
+    def navigate(self, url: str) -> None: ...
+    def find(self, xpath: str) -> BrowserElement: ...
+    def scroll_into_view(self, el: object) -> None: ...
+    def wait(self, time: float) -> None: ...
+    def click_element(self, element: BrowserElement) -> None: ...
+
+
 # Currently, it only accepts Chrome Engine WebDriver
 class Executor:
     def __init__(
@@ -62,13 +80,13 @@ class Executor:
     def find(self, xpath: str) -> WebElement:
         return self.driver.find_element(By.XPATH, xpath)
 
-    def scroll_into_view(self, el: WebElement | None) -> None:
+    def scroll_into_view(self, el: object) -> None:
         self.driver.execute_script("arguments[0].scrollIntoView(false);", el)
 
     def wait(self, time: float) -> None:
         self.driver.implicitly_wait(time)
 
-    def click_element(self, element: WebElement) -> None:
+    def click_element(self, element: BrowserElement) -> None:
         element.click()
 
 

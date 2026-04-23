@@ -15,5 +15,7 @@ def parse_log_level(value: str) -> int:
 
 def initiate_logger(level: int) -> None:
     logging.basicConfig(
-        level=level, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+        level=level,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+        force=True,
     )

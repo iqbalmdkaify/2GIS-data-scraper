@@ -1,8 +1,15 @@
 import csv
 import logging
+from typing import Protocol
 
 from config import TEMP_FILE_LOC, normalize_path
 from utils import ColumnData
+
+
+class IOHandlerProtocol(Protocol):
+    def write_csv_headers(self) -> None: ...
+    def write_to_csv(self, page_number: int, data: ColumnData) -> None: ...
+    def write_to_file(self, content: str) -> None: ...
 
 HEADERS = ["title", "type", "address", "rating"]
 

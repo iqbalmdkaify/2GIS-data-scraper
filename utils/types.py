@@ -1,8 +1,8 @@
 from dataclasses import dataclass
-from typing import List, Literal, TypeAlias
+from typing import Literal, TypeAlias
 
 StrOrNull: TypeAlias = str | Literal["null"]
-DataList: TypeAlias = List[StrOrNull]
+DataList: TypeAlias = list[StrOrNull]
 
 
 @dataclass

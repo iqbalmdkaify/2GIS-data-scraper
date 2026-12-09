@@ -65,7 +65,7 @@ class IOHandler(IOHandlerProtocol):
 
     def write_to_csv(self, page_number: int, data: ColumnData) -> None:
         """
-        Writes map page data to csv with the page being recorded
+        Writes data to csv with the page being recorded
         """
         _write_to_csv(page_number, data, self.output_path)
 

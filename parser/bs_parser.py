@@ -1,5 +1,4 @@
 import logging
-import re
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -10,35 +9,29 @@ from utils import ColumnData, DataList, StrOrNull
 log = logging.getLogger(__name__)
 
 _SELECTORS = {
-    "result_card": "_1kf6gff",
-    "type": "_oqoid",
-    "title": "_1al0wlf",
+    "result_card": "_lvm1d7",
+    "type": "_1idnaau",
+    "title": "_lvwrwt",
     "rating": "_y10azs",
+    # Businesses with branches wrap the address with a "N branches" link
     "address_outer": "_14quei",
-    "address_inner": "_1w9o2igt",
+    "address_inner": "_sfdp8cg",
+    # Single-location businesses render the address in one span
+    "address_single": "_3yxk2u",
 }
 
 
-def extract_address_val(markup_content: str) -> StrOrNull:
-    # Regex is used here because BS4 nested class matching is unreliable for this span structure
-    sub_doc = BeautifulSoup(markup_content, "html.parser")
-    addresses = list(sub_doc.find_all("span", class_=_SELECTORS["address_outer"]))
+def extract_address_val(card: Tag) -> StrOrNull:
+    # First inner span is the address; the second is the "N branches" link
+    address_tag = card.select_one(
+        f"span.{_SELECTORS['address_outer']} > span.{_SELECTORS['address_inner']}"
+    ) or card.find("span", class_=_SELECTORS["address_single"])
 
-    if addresses:
-        address_spans = re.findall(
-            f'(<span class="{_SELECTORS["address_inner"]}">(.|\n)*?</span>)',
-            str(addresses[0]),
-        )
-
-        if address_spans:
-            return BeautifulSoup(
-                str(address_spans[0][0] if address_spans[0][0] else address_spans[0]),
-                "html.parser",
-            ).text
-
+    if address_tag is None:
         return "null"
 
-    return "null"
+    # 2GIS prefixes addresses with a zero-width space and uses non-breaking spaces
+    return address_tag.get_text(strip=True).replace("​", "").replace("\xa0", " ")
 
 
 def get_structured_data(
@@ -55,17 +48,17 @@ def get_structured_data(
     ratings: DataList = []
 
     for res_div in parent_div_results:
-        type_tag: Tag | None = res_div.find("span", class_=_SELECTORS["type"])
+        type_tag: Tag | None = res_div.find("div", class_=_SELECTORS["type"])
         title_tag: Tag | None = res_div.find("span", class_=_SELECTORS["title"])
         rating_tag: Tag | None = res_div.find("div", class_=_SELECTORS["rating"])
-        address = extract_address_val(str(res_div.find("span", class_=_SELECTORS["address_outer"])))
+        address = extract_address_val(res_div)
 
         if (type_tag or title_tag or rating_tag) is None:
             raise NoSuchElementException("Content Tag(s) are None. Try changing the class_")
 
-        type: StrOrNull = type_tag.text if type_tag is not None else "null"
-        title: StrOrNull = title_tag.text if title_tag is not None else type
-        rating: StrOrNull = rating_tag.text if rating_tag is not None else "null"
+        type: StrOrNull = type_tag.text.strip() if type_tag is not None else "null"
+        title: StrOrNull = title_tag.text.strip() if title_tag is not None else type
+        rating: StrOrNull = rating_tag.text.strip() if rating_tag is not None else "null"
 
         titles.append(title)
         types.append(type)

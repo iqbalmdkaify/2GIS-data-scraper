@@ -4,10 +4,10 @@ from .types import ColumnData, DataList, StrOrNull
 from .utils import build_search_query
 
 __all__ = [
+    "ColumnData",
+    "DataList",
+    "StrOrNull",
+    "build_search_query",
     "initiate_cli_parser",
     "initiate_logger",
-    "build_search_query",
-    "StrOrNull",
-    "DataList",
-    "ColumnData",
 ]

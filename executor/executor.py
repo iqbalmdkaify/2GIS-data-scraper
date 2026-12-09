@@ -11,6 +11,8 @@ from selenium.webdriver.remote.webelement import WebElement
 
 NoSuchElement: TypeAlias = NoSuchElementException
 
+log = logging.getLogger(__name__)
+
 XPATHS = {
     "result_count": "(//span[@class='_1xhlznaa'])[1]",
     "scroll_container_primary": "(//div[@class='_15gu4wr'])[3]",
@@ -27,9 +29,7 @@ def get_default_chrome_options() -> Options:
 
 
 def get_default_chrome_service() -> Service:
-    service = webdriver.ChromeService()
-
-    return service
+    return webdriver.ChromeService()
 
 
 class BrowserElement(Protocol):
@@ -39,6 +39,10 @@ class BrowserElement(Protocol):
 
 
 class ExecutorProtocol(Protocol):
+    """
+    Every mock/fake executor has to follow this protocol
+    """
+
     @property
     def page_source(self) -> str: ...
     def create_session(self) -> None: ...
@@ -51,20 +55,20 @@ class ExecutorProtocol(Protocol):
 
 
 # Currently, it only accepts Chrome Engine WebDriver
-class Executor:
+class Executor(ExecutorProtocol):
     def __init__(
         self,
-        options: Options = get_default_chrome_options(),
-        service: Service = get_default_chrome_service(),
+        options: Options | None = None,
+        service: Service | None = None,
     ) -> None:
-        self._options = options
-        self._service = service
+        self._options = options if options is not None else get_default_chrome_options()
+        self._service = service if service is not None else get_default_chrome_service()
         self.driver: WebDriver
 
     def create_session(self) -> None:
         self.driver = webdriver.Chrome(options=self._options, service=self._service)
         self.driver.maximize_window()
-        logging.debug("CHROME SESSION STARTED")
+        log.debug("Chrome session started")
 
     @property
     def page_source(self) -> str:
@@ -72,7 +76,7 @@ class Executor:
 
     def quit_session(self) -> None:
         self.driver.quit()
-        logging.debug("CHROME SESSION TERMINATED")
+        log.debug("Chrome session terminated")
 
     def navigate(self, url: str) -> None:
         self.driver.get(url)
@@ -99,31 +103,35 @@ class _FakeElement:
 
 
 class NoOpExecutor:
+    """
+    Doesn't adheres to ExecutorProtocol since its for dry-run ONLY
+    """
+
     def __init__(self) -> None:
-        logging.debug("DRY RUN: NO-OP EXECUTOR INITIALISED")
+        log.debug("DRY RUN: no-op executor initialised")
 
     def create_session(self) -> None:
-        logging.debug("DRY RUN: CREATE SESSION")
+        log.debug("DRY RUN: create session")
 
     @property
     def page_source(self) -> str:
         return "<html></html>"
 
     def quit_session(self) -> None:
-        logging.info("DRY RUN: QUIT SESSION")
+        log.info("DRY RUN: quit session")
 
     def navigate(self, url: str) -> None:
-        logging.info(f"DRY RUN: NAVIGATE → {url}")
+        log.info(f"DRY RUN: navigate → {url}")
 
     def find(self, xpath: str) -> _FakeElement:
-        logging.info(f"DRY RUN: FIND {xpath}")
+        log.info(f"DRY RUN: find {xpath}")
         return _FakeElement()
 
     def scroll_into_view(self, el: object) -> None:
-        logging.info(f"DRY RUN: SCROLL INTO VIEW ON ELEMENT {el}")
+        log.info(f"DRY RUN: scroll into view on element {el}")
 
     def wait(self, time: float) -> None:
-        logging.info(f"DRY RUN: WAIT {time}s SKIPPED")
+        log.info(f"DRY RUN: wait {time}s skipped")
 
     def click_element(self, element: object) -> None:
-        logging.info(f"DRY RUN: CLICK ELEMENT {element}")
+        log.info(f"DRY RUN: click element {element}")

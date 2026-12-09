@@ -7,6 +7,8 @@ from selenium.common.exceptions import NoSuchElementException
 
 from utils import ColumnData, DataList, StrOrNull
 
+log = logging.getLogger(__name__)
+
 _SELECTORS = {
     "result_card": "_1kf6gff",
     "type": "_oqoid",
@@ -47,7 +49,7 @@ def get_structured_data(
     doc = BeautifulSoup(html_content, features="html.parser")
     parent_div_results = doc.find_all("div", class_=_SELECTORS["result_card"])
 
-    logging.debug(f"PARSER: {len(parent_div_results)} RESULT CARDS FOUND")
+    log.debug(f"{len(parent_div_results)} result cards found")
 
     TITLES: DataList = []
     TYPES: DataList = []

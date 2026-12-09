@@ -2,3 +2,5 @@ git rm --cached html-markup.txt
 .venv/
 */__pycache__
 __pycache__
+tmp
+data

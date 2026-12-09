@@ -1,10 +1,11 @@
 import argparse
 import logging
 
-from config import OUTPUT_FILE_LOC
+from ioconfig import OUTPUT_FILE_LOC
 
 from .loggers import parse_log_level
 
+# Parser cfg
 cli_parser = argparse.ArgumentParser(
     prog="2GIS Data Scrapper",
     description="This program extracts data from 2GIS Map",
@@ -24,9 +25,7 @@ cli_parser.add_argument(
     help="Supports only .csv format",
 )
 
-cli_parser.add_argument(
-    "-d", "--dry_run", action="store_true", help="Dry run to test the code"
-)
+cli_parser.add_argument("-d", "--dry_run", action="store_true", help="Dry run to test the code")
 
 cli_parser.add_argument(
     "-l",

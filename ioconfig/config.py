@@ -5,12 +5,14 @@ logger = logging.getLogger(__name__)
 
 _PROJECT_ROOT: str = os.path.normcase(os.getcwd())
 
-TEMP_FILE_LOC: str = os.path.join(_PROJECT_ROOT, "temp.txt")
+TMP_FILE_LOC: str = os.path.join(_PROJECT_ROOT, "tmp", "temp.txt")
 
 
 def normalize_path(path: str | None) -> str:
     if not path:
         raise ValueError(f"INVALID PATH {path}")
+
+    # e.g. "C:/Data/Raw.csv" -> "c:\\data\\raw.csv" on Windows; unchanged on macOS/Linux
     return os.path.normcase(path)
 
 
@@ -21,7 +23,7 @@ def _make_dir(dir_path: str | None) -> str:
     normed: str = normalize_path(dir_path)
 
     if os.path.exists(normed):
-        logging.info(f"DIR EXISTS: {dir_path}")
+        logger.debug(f"Directory exists: {dir_path}")
     else:
         os.makedirs(normed, exist_ok=True)
 

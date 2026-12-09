@@ -56,3 +56,36 @@ dependencies = [
     "webencodings==0.5.1",
     "wsproto==1.2.0",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle — basic style errors
+    "F",        # pyflakes — unused imports/variables, undefined names
+    "I",        # isort — import sorting
+    "B",        # bugbear — real bugs (B006/B008 = the default-arg trap)
+    "UP",       # pyupgrade — modern syntax (X | None instead of Optional[X])
+    "SIM",      # simplify — redundant ifs, needless else, etc.
+    "C4",       # comprehensions — cleaner list/dict comprehensions
+    "RET",      # return statements — unnecessary else after return, etc.
+    "ARG",      # unused function arguments
+    "PTH",      # use pathlib instead of os.path
+    "N",        # pep8 naming
+    "RUF",      # ruff's own rules
+]
+ignore = [
+    "E501",     # line too long — let the formatter handle it
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG"]   # fakes/mocks often have unused args
+
+[tool.ruff.format]
+quote-style = "double"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

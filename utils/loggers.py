@@ -1,18 +1,29 @@
-import argparse
 import logging
+import sys
+
+DEFAULT_LOG_LEVEL = logging.INFO
 
 
 def parse_log_level(value: str) -> int:
     log_value = value.upper()
 
-    if log_value not in logging._nameToLevel:
-        raise argparse.ArgumentTypeError(
-            f"Invalid logging level {value}. Choose from {list(logging._nameToLevel.keys())}"
+    levels = logging.getLevelNamesMapping()
+
+    level = levels.get(log_value)
+
+    if level is None:
+        print(
+            f"warning: invalid log level {value!r}, using INFO. Choose from {sorted(levels)}",
+            file=sys.stderr,
         )
-    else:
-        return logging._nameToLevel[log_value]
+
+        # fallback level
+        return DEFAULT_LOG_LEVEL
+
+    return level
 
 
+# Use the logger level or above the provided level int
 def initiate_logger(level: int) -> None:
     logging.basicConfig(
         level=level,

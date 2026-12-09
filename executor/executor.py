@@ -108,7 +108,7 @@ class NoOpExecutor:
     """
 
     def __init__(self) -> None:
-        log.debug("DRY RUN: no-op executor initialised")
+        log.info("DRY RUN: no-op executor initialised")
 
     def create_session(self) -> None:
         log.debug("DRY RUN: create session")
@@ -118,20 +118,20 @@ class NoOpExecutor:
         return "<html></html>"
 
     def quit_session(self) -> None:
-        log.info("DRY RUN: quit session")
+        log.debug("DRY RUN: quit session")
 
     def navigate(self, url: str) -> None:
-        log.info(f"DRY RUN: navigate → {url}")
+        log.debug(f"DRY RUN: navigate → {url}")
 
     def find(self, xpath: str) -> _FakeElement:
-        log.info(f"DRY RUN: find {xpath}")
+        log.debug(f"DRY RUN: find {xpath}")
         return _FakeElement()
 
     def scroll_into_view(self, el: object) -> None:
-        log.info(f"DRY RUN: scroll into view on element {el}")
+        log.debug(f"DRY RUN: scroll into view on element {el}")
 
     def wait(self, time: float) -> None:
-        log.info(f"DRY RUN: wait {time}s skipped")
+        log.debug(f"DRY RUN: wait {time}s skipped")
 
     def click_element(self, element: object) -> None:
-        log.info(f"DRY RUN: click element {element}")
+        log.debug(f"DRY RUN: click element {element}")

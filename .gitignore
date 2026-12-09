@@ -4,3 +4,4 @@ git rm --cached html-markup.txt
 __pycache__
 tmp
 data
+.DS_Store

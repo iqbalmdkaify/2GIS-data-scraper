@@ -1,7 +1,7 @@
 import argparse
 import logging
 
-from config import OUTPUT_FILE_LOC
+from ioconfig import OUTPUT_FILE_LOC
 
 from .loggers import parse_log_level
 

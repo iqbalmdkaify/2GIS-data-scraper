@@ -2,7 +2,7 @@ import csv
 import logging
 from typing import Protocol
 
-from config import TEMP_FILE_LOC, normalize_path
+from ioconfig import TMP_FILE_LOC, normalize_path
 from utils import ColumnData
 
 
@@ -41,7 +41,7 @@ class IOHandler:
     def __init__(
         self,
         output_path: str,
-        markup_path: str = TEMP_FILE_LOC,
+        markup_path: str = TMP_FILE_LOC,
     ) -> None:
         self.output_path = output_path
         self.markup_path = normalize_path(markup_path)

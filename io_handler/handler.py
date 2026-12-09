@@ -32,7 +32,7 @@ def _write_to_csv(page_number: int, data: ColumnData, file_path: str) -> None:
     with Path(file_path).open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
 
-        for m in range(1, len(data.title)):
+        for m in range(0, len(data.title)):
             writer.writerow(
                 [page_number, data.title[m], data.type[m], data.address[m], data.rating[m]]
             )

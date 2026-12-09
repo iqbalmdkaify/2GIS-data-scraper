@@ -1,5 +1,6 @@
 import csv
 import logging
+from pathlib import Path
 from typing import Protocol
 
 from ioconfig import TMP_FILE_LOC, normalize_path
@@ -22,13 +23,13 @@ PRE_DEFINED_HEADERS = ["page", "title", "type", "address", "rating"]
 
 
 def _write_csv_headers(file_path: str) -> None:
-    with open(file_path, "w", encoding="utf-8", newline="") as f:
+    with Path(file_path).open("w", encoding="utf-8", newline="") as f:
         csv_writer = csv.DictWriter(f, fieldnames=PRE_DEFINED_HEADERS)
         csv_writer.writeheader()
 
 
 def _write_to_csv(page_number: int, data: ColumnData, file_path: str) -> None:
-    with open(file_path, "a", encoding="utf-8", newline="") as f:
+    with Path(file_path).open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
 
         for m in range(1, len(data.title)):
@@ -43,7 +44,7 @@ def _write_to_file(file_path: str, content: str) -> None:
     """
     The file is auto-flushed after every write 'w'
     """
-    with open(file_path, "w", encoding="utf-8") as writable_file:
+    with Path(file_path).open("w", encoding="utf-8") as writable_file:
         writable_file.write(content)
 
 

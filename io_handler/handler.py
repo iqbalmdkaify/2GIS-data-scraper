@@ -1,5 +1,6 @@
 import csv
 import logging
+from pathlib import Path
 from typing import Protocol
 
 from ioconfig import TMP_FILE_LOC, normalize_path
@@ -22,16 +23,16 @@ PRE_DEFINED_HEADERS = ["page", "title", "type", "address", "rating"]
 
 
 def _write_csv_headers(file_path: str) -> None:
-    with open(file_path, "w", encoding="utf-8", newline="") as f:
+    with Path(file_path).open("w", encoding="utf-8", newline="") as f:
         csv_writer = csv.DictWriter(f, fieldnames=PRE_DEFINED_HEADERS)
         csv_writer.writeheader()
 
 
 def _write_to_csv(page_number: int, data: ColumnData, file_path: str) -> None:
-    with open(file_path, "a", encoding="utf-8", newline="") as f:
+    with Path(file_path).open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
 
-        for m in range(1, len(data.title)):
+        for m in range(0, len(data.title)):
             writer.writerow(
                 [page_number, data.title[m], data.type[m], data.address[m], data.rating[m]]
             )
@@ -43,7 +44,7 @@ def _write_to_file(file_path: str, content: str) -> None:
     """
     The file is auto-flushed after every write 'w'
     """
-    with open(file_path, "w", encoding="utf-8") as writable_file:
+    with Path(file_path).open("w", encoding="utf-8") as writable_file:
         writable_file.write(content)
 
 
@@ -53,8 +54,15 @@ class IOHandler(IOHandlerProtocol):
         output_path: str,
         markup_path: str = TMP_FILE_LOC,
     ) -> None:
+        # validate the paths passed
+        self._validate_paths(output_path, markup_path)
+
         self.output_path = output_path
         self.markup_path = normalize_path(markup_path)
+
+    def _validate_paths(self, output_path: str, markup_path: str) -> None:
+        if output_path == "" or markup_path == "":
+            raise ValueError
 
     def write_csv_headers(self) -> None:
         """
@@ -64,7 +72,7 @@ class IOHandler(IOHandlerProtocol):
 
     def write_to_csv(self, page_number: int, data: ColumnData) -> None:
         """
-        Writes map page data to csv with the page being recorded
+        Writes data to csv with the page being recorded
         """
         _write_to_csv(page_number, data, self.output_path)
 

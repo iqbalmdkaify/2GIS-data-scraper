@@ -85,6 +85,10 @@ ignore = [
 [tool.ruff.format]
 quote-style = "double"
 
+[tool.pytest.ini_options]
+markers = ["live: tests that hit the real 2GIS network"]
+addopts = "-m 'not live'"
+
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",

@@ -54,8 +54,15 @@ class IOHandler(IOHandlerProtocol):
         output_path: str,
         markup_path: str = TMP_FILE_LOC,
     ) -> None:
+        # validate the paths passed
+        self._validate_paths(output_path, markup_path)
+
         self.output_path = output_path
         self.markup_path = normalize_path(markup_path)
+
+    def _validate_paths(self, output_path: str, markup_path: str) -> None:
+        if output_path == "" or markup_path == "":
+            raise ValueError
 
     def write_csv_headers(self) -> None:
         """
